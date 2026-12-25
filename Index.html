@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bảng việc của anh Phúc</title>
+<meta name="claude:search" content="Bảng điều khiển công việc cho một chủ doanh nghiệp nhỏ và các phòng do trợ lý AI điều hành. Việc chia theo nhóm chờ duyệt, đang làm, chờ người khác và đã xong, lọc theo phòng, có nút duyệt, không duyệt, đánh dấu đã làm và ô giao việc mới. Giao diện kiểu bản đồ địa hình, nền xanh nước và giấy sáng, giống một bảng kanban hoặc trang việc cần làm.">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["notifications"]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfbf2,#0d1c24);--sea:light-dark(#bfe3ee,#123240);--ink:light-dark(#13242e,#e8efe9);
+--muted:light-dark(#4b5d66,#9fb3ba);--card:light-dark(#ffffff,#122933);--line:light-dark(#d8dcc9,#264451);
+--brown:light-dark(#a8551b,#e3a46e);--mag:light-dark(#d6127e,#ff5aab);--ok:light-dark(#1d6b45,#6fd39c);
+--magbg:light-dark(#fde7f2,#3a1529);--okbg:light-dark(#e3f3e8,#12352a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,select,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1.5px solid var(--ink);background:transparent;border-radius:8px;padding:9px 14px;min-height:44px;font-weight:600}
+button:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+button.pri{background:var(--ink);color:var(--bg)}
+button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+button.sm{min-height:36px;padding:5px 11px;font-size:14px}
+button:disabled{opacity:.5;cursor:default}
+a{color:var(--ink);text-decoration-color:var(--brown);text-underline-offset:3px}
+h1,h2,h3{line-height:1.08;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+header.top{background:var(--sea);padding:14px 0 22px}
+claude-header,.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bar h1{font-size:clamp(26px,4.4vw,44px);font-weight:800;flex:1 1 280px}
+.sync{color:var(--muted);font-size:14px;margin-top:4px}
+.counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
+.counts a{display:block;text-decoration:none;background:var(--bg);border-radius:10px;padding:12px 14px;border:1.5px solid transparent}
+.counts a:hover{border-color:var(--ink)}
+.counts b{display:block;font-size:clamp(30px,5vw,48px);font-weight:800;line-height:1}
+.counts span{font-size:14px;color:var(--muted)}
+.counts a.hot b{color:var(--mag)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 6px}
+.chips button{border-radius:999px;min-height:40px;padding:6px 14px;font-weight:600;border-color:var(--line)}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.d-neo{background:var(--mag)}.d-marketing{background:var(--brown)}.d-kinhdoanh{background:#1d7f8c}.d-sanxuat{background:#6b7d2c}
+main{padding-bottom:48px}
+.top2{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:22px;align-items:start;margin-top:14px}
+@media(max-width:860px){.top2{grid-template-columns:minmax(0,1fr)}.counts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+section h2{font-size:24px;font-weight:800;margin:18px 0 10px;display:flex;gap:10px;align-items:baseline}
+section h2 small{font-size:15px;color:var(--muted);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.card.wait{border-left:5px solid var(--mag)}
+.card.done{opacity:.85}
+.meta{display:flex;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--muted);align-items:center}
+.due{font-weight:700;color:var(--brown)}.due.late{color:var(--mag)}
+.card h3{font-size:18px;font-weight:700;margin:6px 0 4px}
+.card p{margin:4px 0;white-space:pre-line}
+.links{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:15px;margin-top:6px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+textarea{width:100%;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:9px 11px;font-size:16px;min-height:44px;resize:vertical}
+select{border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:9px 11px;min-height:44px;font-size:16px}
+.gc{margin-top:8px}
+.ans{margin-top:10px;padding:9px 12px;border-radius:8px;font-size:15px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.ans.yes{background:var(--okbg)}.ans.no{background:var(--magbg)}
+.panel{background:var(--card);border:1.5px solid var(--ink);border-radius:12px;padding:16px;position:sticky;top:12px}
+@media(max-width:860px){.panel{position:static}}
+.panel h2{margin-top:0}
+.panel label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.note{font-size:14px;color:var(--muted);margin-top:8px}
+.flash{font-size:15px;font-weight:600;margin-top:8px}
+.gv{border-top:1px solid var(--line);padding:9px 0;font-size:15px}
+.gv .st{font-size:13px;font-weight:700;color:var(--brown)}
+.gv .st.xong{color:var(--ok)}
+.gv .rep{color:var(--muted);margin-top:3px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+@media(max-width:980px){.cols{grid-template-columns:minmax(0,1fr)}}
+.empty{color:var(--muted);padding:10px 0}
+.err{background:var(--magbg);border-radius:10px;padding:12px 14px;margin-top:14px}
+@media(prefers-reduced-motion:no-preference){.card{transition:opacity .2s}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="wrap">
+  <claude-header>
+   <h1>Bảng việc của anh Phúc</h1>
+   <span id="deskBox"></span>
+  </claude-header>
+  <div class="sync" id="sync">Đang tải dữ liệu…</div>
+  <div class="counts" id="counts">
+   <a href="#cho-anh" class="hot"><b id="c-cho_anh">–</b><span>Chờ anh</span></a>
+   <a href="#dang-lam"><b id="c-dang_lam">–</b><span>Đang làm</span></a>
+   <a href="#cho-nguoi-khac"><b id="c-cho_nguoi_khac">–</b><span>Chờ người khác</span></a>
+   <a href="#da-xong"><b id="c-da_xong">–</b><span>Đã xong</span></a>
+  </div>
+ </div>
+</header>
+<main class="wrap">
+ <div class="chips" id="chips" role="group" aria-label="Lọc theo phòng"></div>
+ <div id="errBox"></div>
+ <div class="top2">
+  <section id="cho-anh">
+   <h2>Việc chờ anh <small id="sub-cho_anh"></small></h2>
+   <div id="l-cho_anh"><div class="empty">Đang tải…</div></div>
+  </section>
+  <aside>
+   <div class="panel" id="giao">
+    <h2>Giao việc cho Neo</h2>
+    <label for="giaoText">Anh cần làm gì?</label>
+    <textarea id="giaoText" rows="4" placeholder="Ví dụ: Marketing soạn thêm 2 bài Gtb cho tuần sau"></textarea>
+    <label for="giaoPhong">Phòng nhận</label>
+    <select id="giaoPhong">
+     <option value="">Để Neo chọn</option>
+     <option value="neo">Neo</option>
+     <option value="marketing">Marketing</option>
+     <option value="kinhdoanh">Kinh doanh</option>
+     <option value="sanxuat">Sản xuất</option>
+    </select>
+    <div class="row"><button class="pri" id="giaoBtn">Gửi cho Neo</button></div>
+    <div class="flash" id="giaoFlash" role="status"></div>
+    <div class="note" id="giaoNote">Việc giao được lưu ngay trên trang. Neo đọc và chuyển sang đúng phòng.</div>
+    <div id="gvList"></div>
+   </div>
+  </aside>
+ </div>
+ <div class="cols">
+  <section id="dang-lam"><h2>Đang làm <small id="sub-dang_lam"></small></h2><div id="l-dang_lam"></div></section>
+  <section id="cho-nguoi-khac"><h2>Chờ người khác <small id="sub-cho_nguoi_khac"></small></h2><div id="l-cho_nguoi_khac"></div></section>
+  <section id="da-xong"><h2>Đã xong <small id="sub-da_xong"></small></h2><div id="l-da_xong"></div><button class="sm" id="moreDone" hidden>Xem thêm</button></section>
+ </div>
+</main>
+<script>
+{
+const PH={neo:'Neo',marketing:'Marketing',kinhdoanh:'Kinh doanh',sanxuat:'Sản xuất'};
+const GROUPS=['cho_anh','dang_lam','cho_nguoi_khac','da_xong'];
+const ST={moi:'Chờ Neo đọc',da_nhan:'Neo đã nhận',da_chuyen:'Đã chuyển phòng',xong:'Xong',khong_lam:'Neo không làm'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let db=null,comments=null,desk=null,items=[],gvs=[],meta=null,loaded=false,filter='all',showAllDone=false,pending=false,visitThread=null;
+let drafts={gc:{},open:{},giao:'',phong:''};
+try{filter=localStorage.getItem('bv-filter')||'all'}catch(e){}
+
+function today(){const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+function pDate(s){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null}
+function fDate(d){return d.toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit'})}
+function fTime(iso){const d=new Date(iso);if(isNaN(d))return'';return d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+' '+fDate(d)}
+
+function chips(){
+ const list=[['all','Tất cả'],...Object.entries(PH)];
+ $('chips').innerHTML=list.map(([k,v])=>`<button data-f="${k}" aria-pressed="${filter===k}">${k==='all'?'':`<span class="dot d-${k}"></span>`}${v}</button>`).join('');
+}
+function visible(it){return filter==='all'||it.phong===filter}
+
+function linksHtml(links){
+ if(!Array.isArray(links))return'';
+ const ok=links.filter(l=>l&&typeof l.url==='string'&&l.url.startsWith('https://'));
+ return ok.length?`<div class="links">${ok.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.ten||'Mở tài liệu')}</a>`).join('')}</div>`:'';
+}
+function dueHtml(h){const d=pDate(h);if(!d)return'';const late=d<=today();return `<span class="due${late?' late':''}">Hạn ${fDate(d)}</span>`}
+
+function cardHtml(it){
+ const g=it.nhom,ph=it.phanhoi&&it.phanhoi.quyetdinh?it.phanhoi:null;
+ let acts='';
+ if(g==='cho_anh'){
+  if(ph){
+   const lbl={duyet:'Anh đã duyệt',khong_duyet:'Anh không duyệt',da_lam:'Anh đã làm xong'}[ph.quyetdinh]||'Anh đã trả lời';
+   acts=`<div class="ans ${ph.quyetdinh==='khong_duyet'?'no':'yes'}"><span><b>${lbl}</b> lúc ${esc(fTime(ph.luc))}${ph.ghichu?' · “'+esc(ph.ghichu)+'”':''}<br>${ph.neo_da_doc?'Neo đã nhận':'Chờ Neo xử lý'}</span>${ph.neo_da_doc?'':`<button class="sm" data-act="undo" data-id="${esc(it.id)}">Đổi ý</button>`}</div>`;
+  }else{
+   const btn=it.loai==='duyet'
+    ?`<button class="ok" data-act="duyet" data-id="${esc(it.id)}">Duyệt</button><button data-act="khong_duyet" data-id="${esc(it.id)}">Không duyệt</button>`
+    :`<button class="ok" data-act="da_lam" data-id="${esc(it.id)}">Đã làm xong</button>`;
+   const open=drafts.open[it.id]||drafts.gc[it.id];
+   acts=`<div class="acts">${btn}<button class="sm" data-act="note" data-id="${esc(it.id)}" aria-expanded="${!!open}">Ghi chú cho Neo</button></div>${open?`<div class="gc"><textarea id="gc-${esc(it.id)}" data-gc="${esc(it.id)}" rows="2" placeholder="Ví dụ: ký với tư cách doanh nghiệp, VAT tính riêng">${esc(drafts.gc[it.id]||'')}</textarea></div>`:''}`;
+  }
+ }
+ const sub=[`<span><span class="dot d-${esc(it.phong)}"></span>${esc(PH[it.phong]||it.phong)}</span>`,dueHtml(it.han),it.capnhat&&g!=='cho_anh'?`<span>${esc(fTime(it.capnhat))}</span>`:''].filter(Boolean).join('');
+ return `<article class="card${g==='cho_anh'&&!ph?' wait':''}${g==='da_xong'?' done':''}" data-card="${esc(it.id)}"><div class="meta">${sub}</div><h3>${esc(it.tieude)}</h3>${it.chitiet?`<p>${esc(it.chitiet)}</p>`:''}${linksHtml(it.links)}${acts}</article>`;
+}
+
+function sortItems(a,b,g){
+ if(g==='cho_anh'){const pa=a.phanhoi&&a.phanhoi.quyetdinh?1:0,pb=b.phanhoi&&b.phanhoi.quyetdinh?1:0;if(pa!==pb)return pa-pb;
+  const da=pDate(a.han),dbb=pDate(b.han);if(da&&dbb&&+da!==+dbb)return da-dbb;if(da&&!dbb)return-1;if(dbb&&!da)return 1}
+ if(g==='da_xong')return String(b.capnhat||'').localeCompare(String(a.capnhat||''));
+ return (a.thutu??99)-(b.thutu??99)||String(b.capnhat||'').localeCompare(String(a.capnhat||''));
+}
+
+function render(){
+ const ae=document.activeElement;
+ if(ae&&ae.dataset&&ae.dataset.gc){pending=true;return}
+ pending=false;
+ for(const g of GROUPS){
+  const all=items.filter(i=>i.nhom===g),vis=all.filter(visible).sort((a,b)=>sortItems(a,b,g));
+  const n=g==='cho_anh'?all.filter(i=>!(i.phanhoi&&i.phanhoi.quyetdinh)).length:all.length;
+  $('c-'+g).textContent=loaded?n:'–';
+  const vn=g==='cho_anh'?vis.filter(i=>!(i.phanhoi&&i.phanhoi.quyetdinh)).length:vis.length;
+  $('sub-'+g).textContent=loaded?(filter==='all'?`${vn} việc`:`${vn} việc của ${PH[filter]}`):'';
+  let shown=vis;
+  if(g==='da_xong'){$('moreDone').hidden=vis.length<=6;$('moreDone').textContent=showAllDone?'Thu gọn':`Xem thêm ${vis.length-6} việc`;if(!showAllDone)shown=vis.slice(0,6)}
+  $('l-'+g).innerHTML=shown.length?shown.map(cardHtml).join(''):`<div class="empty">${loaded?(g==='cho_anh'?'Không còn việc nào chờ anh.':'Chưa có việc nào.'):'Đang tải…'}</div>`;
+ }
+ const recent=[...gvs].sort((a,b)=>String(b.luc||'').localeCompare(String(a.luc||''))).slice(0,8);
+ $('gvList').innerHTML=recent.length?`<label>Việc anh đã giao</label>`+recent.map(g=>`<div class="gv"><div class="st${g.trangthai==='xong'?' xong':''}">${esc(ST[g.trangthai]||'Chờ Neo đọc')}${g.phong?' · '+esc(PH[g.phong]||g.phong):''} · ${esc(fTime(g.luc))}</div><div>${esc(g.noidung)}</div>${g.traloi?`<div class="rep">Neo: ${esc(g.traloi)}</div>`:''}</div>`).join(''):'';
+ $('sync').textContent=meta&&meta.luc?`Neo cập nhật lần cuối lúc ${fTime(meta.luc)}${meta.ghichu?' · '+meta.ghichu:''}`:(loaded?'Neo chưa cập nhật lần nào.':$('sync').textContent);
+ badge();
+}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(pending)render()},0));
+
+function showErr(t){$('errBox').innerHTML=t?`<div class="err">${esc(t)}</div>`:''}
+
+async function tellNeo(text,el){
+ if(!comments)return false;
+ try{
+  const can=await comments.canSendToClaude();
+  if(can!=='available')return false;
+  if(visitThread){try{await comments.sendToClaude({threadId:visitThread,text});return true}catch(e){if(e&&e.code!=='reply_limit')throw e;visitThread=null}}
+  const anchor=await comments.anchorFor(el||$('giao'));
+  const r=await comments.sendToClaude({anchor,text});visitThread=r.threadId;return true;
+ }catch(e){return false}
+}
+
+async function decide(id,q){
+ const it=items.find(i=>i.id===id);if(!it||!db)return;
+ const ghichu=(drafts.gc[id]||'').trim();
+ const card=document.querySelector(`[data-card="${CSS.escape(id)}"]`);
+ card&&card.querySelectorAll('button').forEach(b=>b.disabled=true);
+ try{
+  await db.doc('viec/'+id).update({phanhoi:{quyetdinh:q,ghichu,luc:new Date().toISOString(),neo_da_doc:false}});
+  delete drafts.gc[id];delete drafts.open[id];
+  const verb={duyet:'DUYỆT',khong_duyet:'KHÔNG DUYỆT',da_lam:'ĐÃ LÀM XONG'}[q];
+  tellNeo(`[Bảng việc] Anh Phúc ${verb}: «${it.tieude}» (${PH[it.phong]||it.phong}, mã viec/${id}).${ghichu?' Ghi chú: '+ghichu:''}`,card);
+ }catch(e){showErr('Chưa lưu được lựa chọn của anh. Anh thử bấm lại sau ít phút.');card&&card.querySelectorAll('button').forEach(b=>b.disabled=false)}
+}
+async function undo(id){
+ if(!db)return;
+ try{await db.doc('viec/'+id).update({phanhoi:null})}catch(e){showErr('Chưa đổi được. Anh thử lại sau ít phút.')}
+}
+async function giao(){
+ const text=$('giaoText').value.trim();if(!text||!db)return;
+ const phong=$('giaoPhong').value,btn=$('giaoBtn');btn.disabled=true;$('giaoFlash').textContent='Đang gửi…';
+ try{
+  const ref=db.collection('giaoviec').doc();
+  await ref.set({noidung:text,phong,luc:new Date().toISOString(),trangthai:'moi',traloi:''});
+  $('giaoText').value='';drafts.giao='';
+  const fast=await tellNeo(`[Bảng việc] Anh Phúc giao việc (mã giaoviec/${ref.id}${phong?', phòng '+PH[phong]:''}): ${text}`,$('giao'));
+  $('giaoFlash').textContent=fast?'Đã gửi thẳng cho Neo.':'Đã lưu. Neo sẽ đọc ở lượt kiểm tra kế tiếp.';
+ }catch(e){$('giaoFlash').textContent='Chưa gửi được, chữ anh gõ vẫn còn. Anh thử lại sau ít phút.';$('giaoText').value=text}
+ btn.disabled=false;
+}
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.f){filter=b.dataset.f;try{localStorage.setItem('bv-filter',filter)}catch(x){}chips();render();return}
+ const id=b.dataset.id,a=b.dataset.act;
+ if(a==='note'){drafts.open[id]=!drafts.open[id];render();const t=$('gc-'+id);t&&t.focus();return}
+ if(a==='undo')return undo(id);
+ if(a)return decide(id,a);
+});
+$('moreDone').onclick=()=>{showAllDone=!showAllDone;render()};
+$('giaoBtn').onclick=giao;
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.gc!==undefined)drafts.gc[t.dataset.gc]=t.value;if(t.id==='giaoText')drafts.giao=t.value});
+$('giaoPhong').onchange=e=>drafts.phong=e.target.value;
+
+/* desktop app */
+let notifyOn=false,seen=null;
+function drawIcon(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#bfe3ee';x.fillRect(0,0,256,256);x.fillStyle='#fbfbf2';x.beginPath();x.roundRect(40,40,176,176,22);x.fill();x.strokeStyle='#13242e';x.lineWidth=12;[[78,'#d6127e'],[128,'#a8551b'],[178,'#13242e']].forEach(([y,c2])=>{x.fillStyle=c2;x.beginPath();x.arc(80,y,11,0,7);x.fill();x.beginPath();x.moveTo(108,y);x.lineTo(184,y);x.stroke()});return c.toDataURL('image/png')}
+function badge(){
+ if(!desk||!desk.app)return;
+ const n=items.filter(i=>i.nhom==='cho_anh'&&!(i.phanhoi&&i.phanhoi.quyetdinh));
+ desk.app.dock.setBadge(n.length?String(n.length):'').catch(()=>{});
+ if(!loaded)return;
+ let first=false;if(seen===null){let raw=null;try{raw=localStorage.getItem('bv-seen')}catch(e){}first=!raw;try{seen=new Set(JSON.parse(raw||'[]'))}catch(e){seen=new Set()}}
+ const fresh=n.filter(i=>!seen.has(i.id));
+ if(fresh.length&&!first&&notifyOn&&desk.notification){desk.notification.show({body:`${fresh.length} việc mới chờ anh: ${fresh[0].tieude}`.slice(0,300)}).catch(()=>{})}
+ fresh.forEach(i=>seen.add(i.id));try{localStorage.setItem('bv-seen',JSON.stringify([...seen]))}catch(e){}
+}
+async function setupDesk(){
+ desk=await window.claude?.use?.('desktop');
+ const box=$('deskBox');
+ if(desk&&desk.window){
+  desk.app.dock.setIcon(drawIcon()).catch(()=>{});
+  const st=await desk.permissions.state('notifications').catch(()=>'unavailable');
+  notifyOn=st==='granted';
+  if(st==='prompt'){box.innerHTML='<button class="sm" id="notiBtn">Bật thông báo việc mới</button>';
+   $('notiBtn').onclick=async()=>{const r=await desk.permissions.request(['notifications']).catch(()=>({}));notifyOn=r.notifications==='granted';box.innerHTML=''}}
+  badge();return;
+ }
+ const s=await desk?.install?.state?.().catch(()=>'unavailable');
+ if(s==='available'){box.innerHTML='<button class="sm" id="instBtn">Cài thành app</button>';$('instBtn').onclick=()=>desk.install.request().catch(()=>{})}
+ else if(s==='installed'&&desk.install.open){box.innerHTML='<button class="sm" id="instBtn">Mở app</button>';$('instBtn').onclick=()=>desk.install.open().catch(()=>{})}
+}
+
+async function start(saved){
+ if(saved&&saved.gc)drafts=Object.assign(drafts,saved);
+ if(drafts.giao)$('giaoText').value=drafts.giao;
+ if(drafts.phong)$('giaoPhong').value=drafts.phong;
+ window.claude?.hot?.snapshot?.(()=>drafts);
+ chips();render();
+ setupDesk().catch(()=>{});
+ window.claude?.use?.('comments').then(c=>{comments=c;if(!c)return;c.canSendToClaude().then(v=>{if(v==='available')$('giaoNote').textContent='Việc giao và nút duyệt được gửi thẳng cho Neo ngay khi anh bấm.'}).catch(()=>{})}).catch(()=>{});
+ db=await window.claude?.use?.('db');
+ if(!db){showErr('Không đọc được dữ liệu. Anh mở trang khi đã đăng nhập claude.ai.');return}
+ let timer=setTimeout(()=>{if(!loaded)$('sync').textContent='Chưa lấy được dữ liệu, trang đang thử lại…'},10000);
+ const fail=()=>{clearTimeout(timer);showErr('Mất kết nối tới dữ liệu. Anh đóng trang rồi mở lại.')};
+ db.collection('viec').onSnapshot(s=>{items=s.docs.map(d=>Object.assign({id:d.id},d.data()));if(!s.metadata.fromCache){loaded=true;clearTimeout(timer)}render()},fail);
+ db.collection('giaoviec').onSnapshot(s=>{gvs=s.docs.map(d=>Object.assign({id:d.id},d.data()));render()},fail);
+ db.doc('meta/dongbo').onSnapshot(s=>{meta=s.exists?s.data():null;render()},fail);
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
